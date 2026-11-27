@@ -127,6 +127,10 @@ pub struct IVerge {
 
     pub test_list: Option<Vec<IVergeTestItem>>,
 
+    /// User-owned exit proxies dialed through a profile proxy or group.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub landing_proxies: Option<Vec<IVergeLandingProxy>>,
+
     /// 0: 不清理; 1: 1天；2: 7天; 3: 30天; 4: 90天
     pub auto_log_clean: Option<i32>,
 
@@ -214,6 +218,21 @@ pub struct IVergeTestItem {
     pub name: Option<String>,
     pub icon: Option<String>,
     pub url: Option<String>,
+}
+
+#[derive(Default, Debug, Clone, Deserialize, Serialize, specta::Type)]
+#[serde(default)]
+pub struct IVergeLandingProxy {
+    pub uid: String,
+    pub name: String,
+    /// Written to the landing proxy's `dialer-proxy`.
+    pub relay: String,
+    /// `first` | `after` | `last` (default)
+    pub position: Option<String>,
+    /// Node the landing proxy follows when `position` is `after`.
+    pub position_after: Option<String>,
+    /// Proxy fields as YAML; `name` and `dialer-proxy` are owned by the fields above.
+    pub params: String,
 }
 
 #[derive(Default, Debug, Clone, Deserialize, Serialize, specta::Type)]
@@ -468,6 +487,7 @@ impl IVerge {
         patch_opt_field!(self, patch, enable_builtin_enhanced);
         patch_opt_field!(self, patch, proxy_layout_column);
         patch_opt_field!(self, patch, test_list);
+        patch_opt_field!(self, patch, landing_proxies);
         patch_opt_field!(self, patch, auto_log_clean);
         patch_opt_field!(self, patch, enable_auto_backup_schedule);
         patch_opt_field!(self, patch, auto_backup_interval_hours);

@@ -68,14 +68,6 @@ export const commands = {
   getProxyView: () => __TAURI_INVOKE<ProxyViewV1_Serialize>('get_proxy_view'),
   getRuntimeYaml: () => __TAURI_INVOKE<string>('get_runtime_yaml'),
   getRuntimeLogs: () => __TAURI_INVOKE<RuntimeLogs>('get_runtime_logs'),
-  getRuntimeProxyChainConfig: (proxyChainExitNode: string) =>
-    __TAURI_INVOKE<string>('get_runtime_proxy_chain_config', {
-      proxyChainExitNode,
-    }),
-  updateProxyChainConfigInRuntime: (proxyChainConfig: YamlValue | null) =>
-    __TAURI_INVOKE<ValidationOutcome>('update_proxy_chain_config_in_runtime', {
-      proxyChainConfig,
-    }),
   invokeUwpTool: () => __TAURI_INVOKE<null>('invoke_uwp_tool'),
   copyClashEnv: () => __TAURI_INVOKE<null>('copy_clash_env'),
   /**  Merges one selection pair into fresh backend state to avoid stale-list overwrites. */
@@ -320,6 +312,36 @@ export type IProfiles_Serialize = {
 /**  ### `verge.yaml` schema */
 export type IVerge = IVerge_Serialize | IVerge_Deserialize
 
+export type IVergeLandingProxy =
+  | IVergeLandingProxy_Serialize
+  | IVergeLandingProxy_Deserialize
+
+export type IVergeLandingProxy_Deserialize = {
+  uid?: string
+  name?: string
+  /**  Written to the landing proxy's `dialer-proxy`. */
+  relay?: string
+  /**  `first` | `after` | `last` (default) */
+  position?: string | null
+  /**  Node the landing proxy follows when `position` is `after`. */
+  position_after?: string | null
+  /**  Proxy fields as YAML; `name` and `dialer-proxy` are owned by the fields above. */
+  params?: string
+}
+
+export type IVergeLandingProxy_Serialize = {
+  uid: string
+  name: string
+  /**  Written to the landing proxy's `dialer-proxy`. */
+  relay: string
+  /**  `first` | `after` | `last` (default) */
+  position: string | null
+  /**  Node the landing proxy follows when `position` is `after`. */
+  position_after: string | null
+  /**  Proxy fields as YAML; `name` and `dialer-proxy` are owned by the fields above. */
+  params: string
+}
+
 export type IVergeTestItem =
   | IVergeTestItem_Serialize
   | IVergeTestItem_Deserialize
@@ -426,6 +448,8 @@ export type IVerge_Deserialize = {
   enable_builtin_enhanced?: boolean | null
   proxy_layout_column?: number | null
   test_list?: IVergeTestItem_Deserialize[] | null
+  /**  User-owned exit proxies dialed through a profile proxy or group. */
+  landing_proxies?: IVergeLandingProxy_Deserialize[] | null
   /**  0: 不清理; 1: 1天；2: 7天; 3: 30天; 4: 90天 */
   auto_log_clean?: number | null
   enable_auto_backup_schedule?: boolean | null
@@ -517,6 +541,8 @@ export type IVerge_Serialize = {
   enable_builtin_enhanced: boolean | null
   proxy_layout_column: number | null
   test_list: IVergeTestItem_Serialize[] | null
+  /**  User-owned exit proxies dialed through a profile proxy or group. */
+  landing_proxies?: IVergeLandingProxy_Serialize[]
   /**  0: 不清理; 1: 1天；2: 7天; 3: 30天; 4: 90天 */
   auto_log_clean: number | null
   enable_auto_backup_schedule: boolean | null
@@ -1153,5 +1179,3 @@ export type WebDavFile = {
 }
 
 export type YamlMapping = { [key in string]: JsonValue }
-
-export type YamlValue = JsonValue

@@ -5,13 +5,6 @@
       "global": "Global",
       "direct": "Direct"
     },
-    "actions": {
-      "toggleChain": "بروكسي السلسلة",
-      "connect": "Connect",
-      "disconnect": "Disconnect",
-      "connecting": "Connecting...",
-      "clearChainConfig": "Delete Chain Config"
-    },
     "provider": {
       "title": "مزود الوكيل",
       "actions": {
@@ -67,27 +60,57 @@
         "openLogs": "فتح مجلد السجلات"
       }
     },
-    "chain": {
-      "header": "Chain Proxy Config",
-      "warning": "Chain proxy will significantly reduce network speed. If you do not have a clear business need, or do not understand this configuration, keep it disabled.",
-      "confirmEnable": "I understand, enable",
-      "keepDisabled": "Keep disabled",
-      "empty": "Chain proxy will significantly reduce network speed. If you do not have a clear business need, or do not understand this configuration, keep it disabled.",
-      "instruction": "Click nodes in order to add to proxy chain",
-      "minimumNodes": "Chain proxy requires at least 2 nodes",
-      "minimumNodesHint": "Chain proxy requires at least 2 nodes. Please add one more node.",
-      "connectFailed": "Failed to connect to proxy chain",
-      "disconnectFailed": "Failed to disconnect from proxy chain",
-      "duplicateNode": "Proxy node already exists in chain",
-      "entryNode": "مدخل",
-      "exitNode": "مخرج"
-    },
     "messages": {
       "directMode": "الوضع المباشر"
     },
     "title": {
-      "default": "مجموعات الوكلاء",
-      "chainMode": "Proxy Chain Mode"
+      "default": "مجموعات الوكلاء"
+    }
+  },
+  "landing": {
+    "title": "Proxy Chain",
+    "description": "Add your own landing nodes. Traffic passes through a relay from your subscription before reaching them (this device → relay → your landing node). Select a landing node in any proxy group to use the chain.",
+    "actions": {
+      "add": "Add Landing Node"
+    },
+    "empty": "No landing nodes yet",
+    "status": {
+      "inactive": "Inactive",
+      "inactiveHint": "Not applied to the current profile: relay \"{{relay}}\" is missing or the node parameters are invalid"
+    },
+    "editor": {
+      "createTitle": "Add Landing Node",
+      "editTitle": "Edit Landing Node",
+      "name": "Name",
+      "protocol": "Protocol",
+      "relay": "Relay",
+      "relayPlaceholder": "Select a relay",
+      "relayHint": "Pick a node or proxy group from your subscription; traffic passes through it to reach your landing node",
+      "relayGroups": "Proxy Groups",
+      "relayNodes": "Nodes",
+      "unavailable": "{{name}} (unavailable in current profile)",
+      "position": "Position in node lists",
+      "positionHint": "\"First\" only applies to the main node list (the first proxy group and GLOBAL); \"After a node\" applies to every group containing that node. Other groups list it last.",
+      "positions": {
+        "last": "Last",
+        "first": "First",
+        "after": "After a node"
+      },
+      "positionTarget": "Select a node",
+      "params": "Node Parameters (YAML)",
+      "paramsHint": "Fill in the fields of the selected protocol; every core protocol field is supported. name and dialer-proxy are not needed."
+    },
+    "delete": {
+      "title": "Delete Landing Node",
+      "message": "Delete landing node \"{{name}}\"?"
+    },
+    "errors": {
+      "nameRequired": "Name is required",
+      "nameDuplicate": "Name conflicts with an existing node or proxy group",
+      "relayRequired": "Please select a relay",
+      "positionTargetRequired": "Please select the node to follow",
+      "paramsInvalid": "Node parameters must be a YAML mapping with a type field",
+      "saveFailed": "Failed to save landing node"
     }
   },
   "feedback": {

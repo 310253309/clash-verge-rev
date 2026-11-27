@@ -4,6 +4,7 @@
       "tabs": {
         "home": "ホーム",
         "proxies": "プロキシ",
+        "proxyChain": "Chain",
         "profiles": "プロファイル",
         "connections": "接続",
         "rules": "ルール",

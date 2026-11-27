@@ -1,17 +1,7 @@
 import { DragDropProvider } from '@dnd-kit/react'
-import { defaultRangeExtractor, useVirtualizer } from '@tanstack/react-virtual'
 import { useLockFn } from 'ahooks'
 import { throttle } from 'lodash-es'
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 
 import {
   BaseEmpty,
@@ -32,7 +22,6 @@ import {
 } from '@/types/proxy-view'
 import { debugLog } from '@/utils/debug'
 
-import type { ProxyChainItem } from './proxy-chain-model'
 import { ProxyEmptyState } from './proxy-empty-state'
 import {
   resolveEmptyListReason,
@@ -53,12 +42,6 @@ import {
   type IRenderItem,
   useRenderList,
 } from './use-render-list'
-
-const ProxyGroupsChain = lazy(() =>
-  import('./proxy-groups-chain').then((m) => ({
-    default: m.ProxyGroupsChain,
-  })),
-)
 
 const SCROLL_POSITIONS_KEY = 'proxy-scroll-positions'
 type ScrollPositions = Record<string, number>
@@ -85,9 +68,6 @@ function useStableCallback<T extends (...args: any[]) => any>(fn: T): T {
 
 interface Props {
   mode: string
-  isChainMode?: boolean
-  chainConfigItems?: ProxyChainItem[] | null
-  onExitChainMode: () => void
 }
 
 function useEmptyRenderList() {
@@ -101,25 +81,15 @@ function useEmptyRenderList() {
   )
 }
 
-function useProxyRenderState(
-  mode: string,
-  isChainMode: boolean,
-  activeSelectedGroup: string | null,
-) {
+function useProxyRenderState(mode: string) {
   const { verge } = useVerge()
   const { proxyView } = useProxiesData()
   const {
     renderList,
     onProxies,
     onHeadState: setListHeadState,
-  } = useRenderList(mode, isChainMode, activeSelectedGroup)
-  const scrollPositionKey = useMemo(
-    () =>
-      isChainMode
-        ? `${mode}:chain:${activeSelectedGroup ?? 'all'}`
-        : `${mode}:normal`,
-    [activeSelectedGroup, isChainMode, mode],
-  )
+  } = useRenderList(mode)
+  const scrollPositionKey = `${mode}:normal`
 
   const onHeadState = useCallback(
     (groupName: string, patch: Partial<HeadState>) => {
@@ -202,194 +172,6 @@ function useProxyRenderState(
   }
 }
 
-function ChainProxyGroups(props: {
-  mode: string
-  chainConfigItems?: ProxyChainItem[] | null
-  onExitChainMode: () => void
-}) {
-  const { mode, chainConfigItems, onExitChainMode } = props
-  const { proxyView } = useProxiesData()
-  const [selectedGroup, setSelectedGroup] = useState<string | null>(null)
-
-  const availableGroups = useMemo(() => {
-    const groups = proxyView?.groups
-    if (!groups) return []
-    return groups.filter(
-      (group) => group.type === 'Selector' || group.type === 'URLTest',
-    )
-  }, [proxyView?.groups])
-
-  const defaultRuleGroup = useMemo(() => {
-    if (mode === 'rule' && availableGroups.length > 0) {
-      return availableGroups[0].name
-    }
-    return null
-  }, [availableGroups, mode])
-
-  const activeSelectedGroup = selectedGroup ?? defaultRuleGroup
-  const {
-    renderList,
-    onHeadState,
-    handleCheckAll,
-    getScrollPosition,
-    saveScrollPosition,
-  } = useProxyRenderState(mode, true, activeSelectedGroup)
-  const emptyList = useEmptyRenderList()
-
-  const parentRef = useRef<HTMLDivElement>(null)
-  const scrollTopRef = useRef(0)
-  const showScrollTopRef = useRef(false)
-  const activeStickyIndexRef = useRef<number | null>(null)
-  const [showScrollTop, setShowScrollTop] = useState(false)
-  const stickyGroupIndexes = useMemo(
-    () =>
-      renderList.flatMap((item, index) =>
-        item.type === 0 && !item.group.hidden ? [index] : [],
-      ),
-    [renderList],
-  )
-
-  const rangeExtractor = useCallback(
-    (range: Parameters<typeof defaultRangeExtractor>[0]) => {
-      let activeStickyIndex: number | undefined
-      for (let i = stickyGroupIndexes.length - 1; i >= 0; i--) {
-        if (stickyGroupIndexes[i] <= range.startIndex) {
-          activeStickyIndex = stickyGroupIndexes[i]
-          break
-        }
-      }
-      activeStickyIndexRef.current = activeStickyIndex ?? null
-
-      const indexes = defaultRangeExtractor(range)
-      return activeStickyIndex == null || indexes.includes(activeStickyIndex)
-        ? indexes
-        : [activeStickyIndex, ...indexes]
-    },
-    [stickyGroupIndexes],
-  )
-
-  const virtualizer = useVirtualizer({
-    count: renderList.length,
-    getScrollElement: () => parentRef.current,
-    estimateSize: () => 56,
-    overscan: 15,
-    getItemKey: (index) => renderList[index]?.key ?? index,
-    rangeExtractor,
-  })
-  const virtualItems = virtualizer.getVirtualItems()
-  const activeStickyIndex = activeStickyIndexRef.current
-
-  useLayoutEffect(() => {
-    if (renderList.length === 0) return
-    const node = parentRef.current
-    if (!node) return
-
-    const savedPosition = getScrollPosition()
-    if (savedPosition !== undefined) {
-      node.scrollTop = savedPosition
-      scrollTopRef.current = savedPosition
-      const nextShowScrollTop = savedPosition > 100
-      showScrollTopRef.current = nextShowScrollTop
-      queueMicrotask(() => setShowScrollTop(nextShowScrollTop))
-    }
-  }, [renderList.length, getScrollPosition])
-
-  const saveScrollPositionThrottled = useMemo(
-    () => throttle(saveScrollPosition, 500),
-    [saveScrollPosition],
-  )
-
-  const handleScroll = useCallback(
-    (event: Event) => {
-      const target = event.target as HTMLElement | null
-      const nextScrollTop = target?.scrollTop ?? 0
-      const nextShowScrollTop = nextScrollTop > 100
-      scrollTopRef.current = nextScrollTop
-
-      if (showScrollTopRef.current !== nextShowScrollTop) {
-        showScrollTopRef.current = nextShowScrollTop
-        setShowScrollTop(nextShowScrollTop)
-      }
-
-      saveScrollPositionThrottled(nextScrollTop)
-    },
-    [saveScrollPositionThrottled],
-  )
-
-  useEffect(() => {
-    const node = parentRef.current
-    if (!node) return
-
-    const listener = handleScroll as EventListener
-    const options: AddEventListenerOptions = { passive: true }
-
-    node.addEventListener('scroll', listener, options)
-
-    return () => {
-      saveScrollPosition(scrollTopRef.current)
-      node.removeEventListener('scroll', listener, options)
-    }
-  }, [handleScroll, saveScrollPosition])
-
-  const scrollToTop = useCallback(() => {
-    parentRef.current?.scrollTo?.({
-      top: 0,
-      behavior: 'smooth',
-    })
-    scrollTopRef.current = 0
-  }, [])
-
-  const handleLocation = useStableCallback((groupName: string) => {
-    // Flat (type 1) headers such as GLOBAL carry the same live group.
-    const headerIndex = renderList.findIndex(
-      (e) => (e.type === 0 || e.type === 1) && e.group?.name === groupName,
-    )
-    const now = renderList[headerIndex]?.group?.now
-    if (!now) return
-
-    const index = renderList.findIndex(
-      (e) =>
-        e.group?.name === groupName &&
-        ((e.type === 2 && e.member?.member.ref.name === now) ||
-          (e.type === 4 &&
-            e.memberCol?.some(({ member }) => member.ref.name === now))),
-    )
-
-    if (index >= 0) {
-      virtualizer.scrollToIndex(index, {
-        align: 'center',
-        behavior: 'smooth',
-      })
-    }
-  })
-
-  if (!hasRenderableItems(renderList)) return emptyList
-
-  return (
-    <Suspense fallback={<BaseLoading />}>
-      <ProxyGroupsChain
-        mode={mode}
-        chainConfigItems={chainConfigItems}
-        onExitChainMode={onExitChainMode}
-        availableGroups={availableGroups}
-        activeSelectedGroup={activeSelectedGroup}
-        showScrollTop={showScrollTop}
-        parentRef={parentRef}
-        totalSize={virtualizer.getTotalSize()}
-        virtualItems={virtualItems}
-        renderList={renderList}
-        activeStickyIndex={activeStickyIndex}
-        measureElement={virtualizer.measureElement}
-        onCheckAll={handleCheckAll}
-        onHeadState={onHeadState}
-        onLocation={handleLocation}
-        onGroupSelect={setSelectedGroup}
-        onScrollToTop={scrollToTop}
-      />
-    </Suspense>
-  )
-}
-
 function NormalProxyGroups(props: { mode: string }) {
   const { mode } = props
   const stickyListRef = useRef<StickyVirtualListHandle>(null)
@@ -402,7 +184,7 @@ function NormalProxyGroups(props: { mode: string }) {
     handleCheckAll,
     getScrollPosition,
     saveScrollPosition,
-  } = useProxyRenderState(mode, false, null)
+  } = useProxyRenderState(mode)
   const emptyList = useEmptyRenderList()
   const { onDragEnd: onHeaderDragEnd } = useProxyGroupHeaderLayout()
   const { proxyView } = useProxiesData()
@@ -673,7 +455,7 @@ function NormalProxyGroups(props: { mode: string }) {
 }
 
 export const ProxyGroups = (props: Props) => {
-  const { mode, isChainMode = false, chainConfigItems, onExitChainMode } = props
+  const { mode } = props
   const { profiles, isLoading: isProfilesLoading } = useProfiles()
   const { isProxyViewPending } = useProxiesData()
   const { isRunningModePending } = useSystemData()
@@ -694,14 +476,6 @@ export const ProxyGroups = (props: Props) => {
     case 'empty':
       return <ProxyEmptyState reason={listState.reason} />
     case 'render':
-      return isChainMode ? (
-        <ChainProxyGroups
-          mode={mode}
-          chainConfigItems={chainConfigItems}
-          onExitChainMode={onExitChainMode}
-        />
-      ) : (
-        <NormalProxyGroups mode={mode} />
-      )
+      return <NormalProxyGroups mode={mode} />
   }
 }

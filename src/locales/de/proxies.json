@@ -5,13 +5,6 @@
       "global": "Global",
       "direct": "Direkt"
     },
-    "actions": {
-      "toggleChain": "Ketten-Proxy",
-      "connect": "Verbinden",
-      "disconnect": "Trennen",
-      "connecting": "Wird verbunden...",
-      "clearChainConfig": "Kettenkonfiguration löschen"
-    },
     "provider": {
       "title": "Proxy-Sammlung",
       "actions": {
@@ -67,27 +60,57 @@
         "openLogs": "Protokollordner öffnen"
       }
     },
-    "chain": {
-      "header": "Proxy-Kette konfigurieren",
-      "warning": "Eine Proxy-Kette verringert die Netzwerkgeschwindigkeit deutlich. Wenn Sie keinen klaren Bedarf haben oder diese Konfiguration nicht verstehen, lassen Sie sie deaktiviert.",
-      "confirmEnable": "Verstanden, aktivieren",
-      "keepDisabled": "Deaktiviert lassen",
-      "empty": "Eine Proxy-Kette verringert die Netzwerkgeschwindigkeit deutlich. Wenn Sie keinen klaren Bedarf haben oder diese Konfiguration nicht verstehen, lassen Sie sie deaktiviert.",
-      "instruction": "Klicken Sie die Knoten nacheinander an, um sie zur Proxy-Kette hinzuzufügen",
-      "minimumNodes": "Eine Proxy-Kette braucht mindestens 2 Knoten",
-      "minimumNodesHint": "Eine Proxy-Kette braucht mindestens 2 Knoten. Bitte fügen Sie einen weiteren Knoten hinzu.",
-      "connectFailed": "Verbindung mit der Proxy-Kette fehlgeschlagen",
-      "disconnectFailed": "Trennen der Proxy-Kette fehlgeschlagen",
-      "duplicateNode": "Der Proxy-Knoten ist bereits in der Kette",
-      "entryNode": "Eingang",
-      "exitNode": "Ausgang"
-    },
     "messages": {
       "directMode": "Direktverbindungs-Modus"
     },
     "title": {
-      "default": "Proxy-Gruppen",
-      "chainMode": "Proxy-Ketten-Modus"
+      "default": "Proxy-Gruppen"
+    }
+  },
+  "landing": {
+    "title": "Proxy Chain",
+    "description": "Add your own landing nodes. Traffic passes through a relay from your subscription before reaching them (this device → relay → your landing node). Select a landing node in any proxy group to use the chain.",
+    "actions": {
+      "add": "Add Landing Node"
+    },
+    "empty": "No landing nodes yet",
+    "status": {
+      "inactive": "Inactive",
+      "inactiveHint": "Not applied to the current profile: relay \"{{relay}}\" is missing or the node parameters are invalid"
+    },
+    "editor": {
+      "createTitle": "Add Landing Node",
+      "editTitle": "Edit Landing Node",
+      "name": "Name",
+      "protocol": "Protocol",
+      "relay": "Relay",
+      "relayPlaceholder": "Select a relay",
+      "relayHint": "Pick a node or proxy group from your subscription; traffic passes through it to reach your landing node",
+      "relayGroups": "Proxy Groups",
+      "relayNodes": "Nodes",
+      "unavailable": "{{name}} (unavailable in current profile)",
+      "position": "Position in node lists",
+      "positionHint": "\"First\" only applies to the main node list (the first proxy group and GLOBAL); \"After a node\" applies to every group containing that node. Other groups list it last.",
+      "positions": {
+        "last": "Last",
+        "first": "First",
+        "after": "After a node"
+      },
+      "positionTarget": "Select a node",
+      "params": "Node Parameters (YAML)",
+      "paramsHint": "Fill in the fields of the selected protocol; every core protocol field is supported. name and dialer-proxy are not needed."
+    },
+    "delete": {
+      "title": "Delete Landing Node",
+      "message": "Delete landing node \"{{name}}\"?"
+    },
+    "errors": {
+      "nameRequired": "Name is required",
+      "nameDuplicate": "Name conflicts with an existing node or proxy group",
+      "relayRequired": "Please select a relay",
+      "positionTargetRequired": "Please select the node to follow",
+      "paramsInvalid": "Node parameters must be a YAML mapping with a type field",
+      "saveFailed": "Failed to save landing node"
     }
   },
   "feedback": {

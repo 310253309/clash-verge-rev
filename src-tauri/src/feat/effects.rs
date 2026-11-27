@@ -99,6 +99,7 @@ verge_registry! {
     enable_builtin_enhanced => NoEffect;
     proxy_layout_column => NoEffect;
     test_list => NoEffect;
+    landing_proxies => [ClashConfig, TrayMenu];
     auto_log_clean => NoEffect;
     enable_auto_backup_schedule => NoEffect;
     auto_backup_interval_hours => NoEffect;

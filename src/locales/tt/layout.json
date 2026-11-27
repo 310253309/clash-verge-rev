@@ -4,6 +4,7 @@
       "tabs": {
         "home": "Home",
         "proxies": "Прокси",
+        "proxyChain": "Chain",
         "profiles": "Профильләр",
         "connections": "Тоташулар",
         "rules": "Кагыйдәләр",

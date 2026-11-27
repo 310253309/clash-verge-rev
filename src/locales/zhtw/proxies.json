@@ -5,13 +5,6 @@
       "global": "全局",
       "direct": "直連"
     },
-    "actions": {
-      "toggleChain": "鏈式代理",
-      "connect": "連線",
-      "disconnect": "中斷",
-      "connecting": "連線中...",
-      "clearChainConfig": "刪除鏈式設定"
-    },
     "provider": {
       "title": "代理集合",
       "actions": {
@@ -67,27 +60,57 @@
         "openLogs": "開啟日誌目錄"
       }
     },
-    "chain": {
-      "header": "鏈式代理設定",
-      "warning": "鏈式代理會顯著降低網速。如果您沒有明確的業務需求，或不了解此項設定，請保持關閉",
-      "confirmEnable": "我明白，開啟",
-      "keepDisabled": "保持關閉",
-      "empty": "鏈式代理會顯著降低網速。如果您沒有明確的業務需求，或不了解此項設定，請保持關閉",
-      "instruction": "依序點擊節點新增到鏈式代理中",
-      "minimumNodes": "鏈式代理至少需要 2 個節點",
-      "minimumNodesHint": "鏈式代理至少需要 2 個節點，請再新增一個節點。",
-      "connectFailed": "連線鏈式代理失敗",
-      "disconnectFailed": "中斷鏈式代理失敗",
-      "duplicateNode": "該節點已在鏈式代理表中",
-      "entryNode": "入口",
-      "exitNode": "出口"
-    },
     "messages": {
       "directMode": "直連模式"
     },
     "title": {
-      "default": "代理組",
-      "chainMode": "鏈式代理模式"
+      "default": "代理組"
+    }
+  },
+  "landing": {
+    "title": "代理鏈",
+    "description": "新增你自己的落地節點，流量將經過訂閱中的中轉節點後到達（本機 → 中轉節點 → 你的落地）。在節點選擇/代理組裡選中它即走代理鏈。",
+    "actions": {
+      "add": "新增落地節點"
+    },
+    "empty": "暫無落地節點",
+    "status": {
+      "inactive": "未生效",
+      "inactiveHint": "未套用到目前訂閱：找不到中轉節點「{{relay}}」或節點參數無效"
+    },
+    "editor": {
+      "createTitle": "新增落地節點",
+      "editTitle": "編輯落地節點",
+      "name": "名稱",
+      "protocol": "協定",
+      "relay": "中轉節點",
+      "relayPlaceholder": "選擇中轉節點",
+      "relayHint": "選擇訂閱中的某個節點或代理組作為前置，流量經它到達你的落地",
+      "relayGroups": "代理組",
+      "relayNodes": "節點",
+      "unavailable": "{{name}}（目前訂閱不可用）",
+      "position": "在節點清單中的位置",
+      "positionHint": "「最前面」只作用於主節點清單（第一個代理組及 GLOBAL）；「排在某個節點後面」作用於所有包含該節點的分組。其它分組裡仍排在最後。",
+      "positions": {
+        "last": "最後面",
+        "first": "最前面",
+        "after": "排在某個節點後面"
+      },
+      "positionTarget": "選擇節點",
+      "params": "節點參數（YAML）",
+      "paramsHint": "依所選協定填寫；支援核心的全部協定欄位，無需填 name 與 dialer-proxy"
+    },
+    "delete": {
+      "title": "刪除落地節點",
+      "message": "確定刪除落地節點「{{name}}」嗎？"
+    },
+    "errors": {
+      "nameRequired": "請填寫名稱",
+      "nameDuplicate": "名稱與現有節點或代理組重複",
+      "relayRequired": "請選擇中轉節點",
+      "positionTargetRequired": "請選擇要排在其後的節點",
+      "paramsInvalid": "節點參數必須是包含 type 欄位的 YAML 物件",
+      "saveFailed": "儲存落地節點失敗"
     }
   },
   "feedback": {

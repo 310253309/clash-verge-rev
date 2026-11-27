@@ -5,13 +5,6 @@
       "global": "全局",
       "direct": "直连"
     },
-    "actions": {
-      "toggleChain": "链式代理",
-      "connect": "连接",
-      "disconnect": "断开",
-      "connecting": "连接中...",
-      "clearChainConfig": "删除链式配置"
-    },
     "provider": {
       "title": "代理集合",
       "actions": {
@@ -67,27 +60,57 @@
         "openLogs": "打开日志目录"
       }
     },
-    "chain": {
-      "header": "代理链配置",
-      "warning": "链式代理会显著降低网速。如果您没有明确的业务需求，或不了解此项配置，请保持关闭",
-      "confirmEnable": "我明白，开启",
-      "keepDisabled": "保持关闭",
-      "empty": "链式代理会显著降低网速。如果您没有明确的业务需求，或不了解此项配置，请保持关闭",
-      "instruction": "顺序点击节点添加到代理链中",
-      "minimumNodes": "链式代理至少需要 2 个节点",
-      "minimumNodesHint": "链式代理至少需要 2 个节点，请再添加一个节点。",
-      "connectFailed": "连接链式代理失败",
-      "disconnectFailed": "断开链式代理失败",
-      "duplicateNode": "该节点已在链式代理表中",
-      "entryNode": "入口",
-      "exitNode": "出口"
-    },
     "messages": {
       "directMode": "直连模式"
     },
     "title": {
-      "default": "代理组",
-      "chainMode": "链式代理模式"
+      "default": "代理组"
+    }
+  },
+  "landing": {
+    "title": "代理链",
+    "description": "添加你自己的落地节点，流量将经过订阅中的中转节点后到达（本机 → 中转节点 → 你的落地）。在节点选择/代理组里选中它即走代理链。",
+    "actions": {
+      "add": "添加落地节点"
+    },
+    "empty": "暂无落地节点",
+    "status": {
+      "inactive": "未生效",
+      "inactiveHint": "未应用到当前订阅：找不到中转节点「{{relay}}」或节点参数无效"
+    },
+    "editor": {
+      "createTitle": "添加落地节点",
+      "editTitle": "编辑落地节点",
+      "name": "名称",
+      "protocol": "协议",
+      "relay": "中转节点",
+      "relayPlaceholder": "选择中转节点",
+      "relayHint": "选择订阅中的某个节点或代理组作为前置，流量经它到达你的落地",
+      "relayGroups": "代理组",
+      "relayNodes": "节点",
+      "unavailable": "{{name}}（当前订阅不可用）",
+      "position": "在节点列表中的位置",
+      "positionHint": "「最前面」只作用于主节点列表（第一个代理组及 GLOBAL）；「排在某个节点后面」作用于所有包含该节点的分组。其它分组里仍排在最后。",
+      "positions": {
+        "last": "最后面",
+        "first": "最前面",
+        "after": "排在某个节点后面"
+      },
+      "positionTarget": "选择节点",
+      "params": "节点参数（YAML）",
+      "paramsHint": "按所选协议填写；支持内核的全部协议字段，无需填 name 与 dialer-proxy"
+    },
+    "delete": {
+      "title": "删除落地节点",
+      "message": "确定删除落地节点「{{name}}」吗？"
+    },
+    "errors": {
+      "nameRequired": "请填写名称",
+      "nameDuplicate": "名称与现有节点或代理组重复",
+      "relayRequired": "请选择中转节点",
+      "positionTargetRequired": "请选择要排在其后的节点",
+      "paramsInvalid": "节点参数必须是包含 type 字段的 YAML 对象",
+      "saveFailed": "保存落地节点失败"
     }
   },
   "feedback": {

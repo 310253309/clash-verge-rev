@@ -4,6 +4,7 @@
       "tabs": {
         "home": "Startseite",
         "proxies": "Proxy",
+        "proxyChain": "Chain",
         "profiles": "Abonnement",
         "connections": "Verbindungen",
         "rules": "Regeln",

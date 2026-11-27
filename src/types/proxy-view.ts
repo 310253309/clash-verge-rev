@@ -32,11 +32,6 @@ export type InteractableProxyMember = Exclude<
   { kind: 'unresolved' }
 >
 
-export interface ProxyNodeBinding {
-  name: string
-  source?: ProxyNodeView['source']
-}
-
 export type ProxyMemberOccurrenceBinding =
   | { kind: 'group'; name: string; occurrence: number }
   | {
@@ -109,54 +104,7 @@ export function findCurrentGroupMember(
 export const providerNameOf = (node: ProxyNodeView) =>
   node.source.kind === 'provider' ? node.source.providerName : undefined
 
-const resolveStandaloneNodes = (view: ProxyViewV1) =>
-  view.standalone.map((recordId) => {
-    const node = getRecord(view, recordId)
-    if (!node) throw new Error('Proxy view record not found: ' + recordId)
-    return node
-  })
-
-const selectRuntimeStandaloneNodes = (
-  view: ProxyViewV1,
-  runtimeProxies: unknown,
-) => {
-  const coreNodes = new Map(
-    resolveStandaloneNodes(view).flatMap((node) =>
-      node.source.kind === 'core' ? [[node.source.proxyName, node]] : [],
-    ),
-  )
-  return (Array.isArray(runtimeProxies) ? runtimeProxies : []).flatMap(
-    (proxy) => {
-      const name =
-        typeof proxy === 'object' && proxy !== null && 'name' in proxy
-          ? proxy.name
-          : undefined
-      const node = typeof name === 'string' ? coreNodes.get(name) : undefined
-      return node ? [node] : []
-    },
-  )
-}
-
-export const selectGlobalChainNodes = (
-  view: ProxyViewV1,
-  runtimeProxies: unknown,
-) =>
-  view.global === null ? [] : selectRuntimeStandaloneNodes(view, runtimeProxies)
-
-export const selectRuleChainMembers = (
-  view: ProxyViewV1,
-  groupName: string,
-): Array<{ memberIndex: number; member: ResolvedProxyMember }> => {
-  const group = view.groups.find(({ name }) => name === groupName)
-  if (!group) return []
-
-  return group.members.flatMap((memberRef, memberIndex) => {
-    const member = resolveMember(view, memberRef)
-    return member.kind === 'group' ? [] : [{ memberIndex, member }]
-  })
-}
-
-export const sameSource = (
+const sameSource = (
   left: ProxyNodeView['source'],
   right: ProxyNodeView['source'],
 ) =>
@@ -218,17 +166,4 @@ export function rebindMemberOccurrence(
   }
 
   return undefined
-}
-
-export function rebindNode(
-  candidates: readonly ProxyNodeView[],
-  binding: ProxyNodeBinding,
-) {
-  const matches = candidates.filter(
-    (node) =>
-      node.name === binding.name &&
-      (binding.source === undefined || sameSource(node.source, binding.source)),
-  )
-  const unique = new Map(matches.map((node) => [node.recordId, node]))
-  return unique.size === 1 ? unique.values().next().value : undefined
 }

@@ -32,7 +32,6 @@ import type { IRenderItem } from './use-render-list'
 interface RenderProps {
   item: IRenderItem
   stickyed?: boolean
-  isChainMode?: boolean
   onLocation: (groupName: string) => void
   onCheckAll: (groupName: string) => void
   onHeadState: (groupName: string, patch: Partial<HeadState>) => void

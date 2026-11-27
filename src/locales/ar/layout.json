@@ -4,6 +4,7 @@
       "tabs": {
         "home": "Home",
         "proxies": "الوكلاء",
+        "proxyChain": "Chain",
         "profiles": "الملفات الشخصية",
         "connections": "الاتصالات",
         "rules": "القواعد",

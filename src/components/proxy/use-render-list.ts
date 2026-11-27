@@ -1,6 +1,5 @@
 import { useMemo, useRef } from 'react'
 
-import { useRuntimeConfig } from '@/hooks/use-clash'
 import { useGroupsDelays } from '@/hooks/use-group-delays'
 import { useVerge } from '@/hooks/use-verge'
 import { useAppRefreshers, useProxiesData } from '@/providers/app-data-context'
@@ -8,8 +7,6 @@ import { type DelaySnapshot } from '@/services/delay'
 import {
   findCurrentGroupMember,
   resolveMember,
-  selectGlobalChainNodes,
-  selectRuleChainMembers,
   type ProxyGroupView,
   type ProxyViewV1,
   type ResolvedProxyMember,
@@ -45,11 +42,6 @@ export interface IRenderItem {
 /**
  * Whether the list about to be drawn contains anything a user would call content.
  *
- * Derived from the list itself rather than predicted beside it. The prediction that used to
- * live in the empty-state model asked a different question in chain mode — whether any
- * Selector or URLTest group existed — which is unrelated to what the chain list is actually
- * built from, so both a false "empty" and a false "not empty" were reachable.
- *
  * A group header alone counts only when the group is visible; every other row is content by
  * definition, including the members of a group that is hidden but expanded.
  */
@@ -69,8 +61,6 @@ type GroupCache = {
   projected: ResolvedMemberOccurrence[] | undefined
   items: IRenderItem[]
 }
-
-type RuntimeConfigWithProxySequence = IConfigData & { proxies?: unknown }
 
 const resolveOccurrences = (view: ProxyViewV1, group: ProxyGroupView) =>
   group.members.map((member, memberIndex) => ({
@@ -105,69 +95,18 @@ const groupOccurrences = <T>(list: T[], size: number): T[][] =>
     return acc
   }, [])
 
-const CHAIN_DELAY_GROUP = 'chain-mode'
-
-const virtualGroup = (members: ProxyGroupView['members']): ProxyGroupView => ({
-  name: CHAIN_DELAY_GROUP,
-  type: 'Selector',
-  udp: false,
-  xudp: false,
-  tfo: false,
-  mptcp: false,
-  smux: false,
-  history: [],
-  members,
-})
-
-export const useRenderList = (
-  mode: string,
-  isChainMode?: boolean,
-  selectedGroup?: string | null,
-) => {
+export const useRenderList = (mode: string) => {
   const { proxyView } = useProxiesData()
   const { refreshProxy } = useAppRefreshers()
   const { verge } = useVerge()
   const { width } = useWindowWidth()
   const [headStates, setHeadState] = useHeadStateNew()
   const latencyTimeout = verge?.default_latency_timeout
-  const { data: runtimeConfig } = useRuntimeConfig(!!isChainMode)
-  const runtimeProxies = (
-    runtimeConfig as RuntimeConfigWithProxySequence | null
-  )?.proxies
 
   const col = useMemo(
     () => calculateColumns(width, verge?.proxy_layout_column || 6),
     [width, verge?.proxy_layout_column],
   )
-
-  const chainOccurrences = useMemo(() => {
-    if (!proxyView || !isChainMode) return []
-    if (mode === 'rule' && selectedGroup) {
-      return selectRuleChainMembers(proxyView, selectedGroup)
-    }
-    if (!runtimeConfig) return []
-    return selectGlobalChainNodes(proxyView, runtimeProxies).map(
-      (node, memberIndex) => ({
-        memberIndex,
-        member: {
-          kind: 'node' as const,
-          ref: {
-            kind: 'node' as const,
-            name: node.name,
-            recordId: node.recordId,
-          },
-          node,
-        },
-      }),
-    )
-  }, [
-    isChainMode,
-    mode,
-    proxyView,
-    runtimeConfig,
-    runtimeProxies,
-    selectedGroup,
-  ])
 
   const renderGroups = useMemo(() => {
     if (!proxyView) return []
@@ -186,7 +125,6 @@ export const useRenderList = (
 
   const repeatedNameGroups = useMemo(() => {
     const repeated = new Set<string>()
-    if (isChainMode) return repeated
     for (const group of renderGroups) {
       const names = new Set<string>()
       if (
@@ -200,11 +138,11 @@ export const useRenderList = (
       }
     }
     return repeated
-  }, [isChainMode, renderGroups])
+  }, [renderGroups])
 
   // Rows own delay updates unless repeated names share the current item listener.
   const renderedGroupNames = useMemo(() => {
-    if (!proxyView || isChainMode) return []
+    if (!proxyView) return []
     return renderGroups
       .filter((group) => {
         const state = headStates[group.name] || DEFAULT_STATE
@@ -216,7 +154,7 @@ export const useRenderList = (
         )
       })
       .map(({ name }) => name)
-  }, [headStates, isChainMode, proxyView, renderGroups, repeatedNameGroups])
+  }, [headStates, proxyView, renderGroups, repeatedNameGroups])
   const groupDelays = useGroupsDelays(renderedGroupNames)
 
   const groupCacheRef = useRef<Map<string, GroupCache> | null>(null)
@@ -234,38 +172,6 @@ export const useRenderList = (
       cachedViewRef.current = proxyView
     }
     if (!proxyView) return []
-
-    if (isChainMode) {
-      const selected =
-        mode === 'rule'
-          ? proxyView.groups.find(({ name }) => name === selectedGroup)
-          : undefined
-      const group = selected ?? virtualGroup([])
-      const occurrences = filterSort(
-        chainOccurrences,
-        selected?.name ?? CHAIN_DELAY_GROUP,
-        '',
-        0,
-        latencyTimeout!,
-      )
-      if (col > 1) {
-        return groupOccurrences(occurrences, col).map((memberCol) => ({
-          type: 4,
-          key: `chain-col:${memberKey(group, memberCol[0])}`,
-          group,
-          headState: DEFAULT_STATE,
-          col,
-          memberCol,
-        }))
-      }
-      return occurrences.map((member) => ({
-        type: 2,
-        key: `chain:${memberKey(group, member)}`,
-        group,
-        member,
-        headState: DEFAULT_STATE,
-      }))
-    }
 
     const groupItems = renderGroups.map((group) => {
       const isFlat = group === proxyView.global
@@ -403,17 +309,14 @@ export const useRenderList = (
     prevListRef.current = filtered
     return filtered
   }, [
-    chainOccurrences,
     col,
     groupDelays,
     headStates,
-    isChainMode,
     latencyTimeout,
     mode,
     proxyView,
     renderGroups,
     repeatedNameGroups,
-    selectedGroup,
   ])
 
   return {

@@ -4,6 +4,7 @@
       "tabs": {
         "home": "Ana Sayfa",
         "proxies": "Vekil'ler",
+        "proxyChain": "Chain",
         "profiles": "Profiller",
         "connections": "Bağlantılar",
         "rules": "Kurallar",

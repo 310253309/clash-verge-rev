@@ -1,6 +1,7 @@
 use crate::core::notify::NoticeStatus;
 mod chain;
 pub mod field;
+mod landing;
 mod merge;
 mod script;
 pub mod seq;
@@ -43,6 +44,7 @@ struct ConfigValues {
     enable_dns_settings: bool,
     dns_override_confirmation: Option<String>,
     enable_external_controller: bool,
+    landing_proxies: Vec<crate::config::IVergeLandingProxy>,
     #[cfg(not(target_os = "windows"))]
     redir_enabled: bool,
     #[cfg(target_os = "linux")]
@@ -128,9 +130,11 @@ async fn get_config_values(profile_uid: &str) -> ConfigValues {
         ref verge_socks_enabled,
         ref verge_http_enabled,
         ref enable_external_controller,
+        ref landing_proxies,
         ..
     } = **verge_arc;
     let enable_external_controller = enable_external_controller.unwrap_or(false);
+    let landing_proxies = landing_proxies.clone().unwrap_or_default();
     let dns_settings = verge_arc.dns_settings_for(profile_uid);
     let dns_override_confirmation = dns_settings.confirmation;
 
@@ -160,6 +164,7 @@ async fn get_config_values(profile_uid: &str) -> ConfigValues {
         enable_dns_settings,
         dns_override_confirmation,
         enable_external_controller,
+        landing_proxies,
         #[cfg(not(target_os = "windows"))]
         redir_enabled,
         #[cfg(target_os = "linux")]
@@ -858,6 +863,7 @@ pub async fn enhance(
         enable_dns_settings,
         dns_override_confirmation,
         enable_external_controller,
+        landing_proxies,
         #[cfg(not(target_os = "windows"))]
         redir_enabled,
         #[cfg(target_os = "linux")]
@@ -933,6 +939,7 @@ pub async fn enhance(
     let config = ensure_tun_default_mtu(config);
     let config = ensure_lan_bind_address(config);
 
+    let config = landing::use_landing_proxies(config, &landing_proxies);
     let config = cleanup_proxy_groups(config);
     let config = use_sort(config);
 

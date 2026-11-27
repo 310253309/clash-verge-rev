@@ -249,6 +249,7 @@ export interface TranslationResources {
             logs: string
             profiles: string
             proxies: string
+            proxyChain: string
             rules: string
             settings: string
             unlock: string
@@ -555,29 +556,53 @@ export interface TranslationResources {
           invalidTestUrl: string
         }
       }
-      page: {
+      landing: {
         actions: {
-          clearChainConfig: string
-          connect: string
-          connecting: string
-          disconnect: string
-          toggleChain: string
+          add: string
         }
-        chain: {
-          confirmEnable: string
-          connectFailed: string
-          disconnectFailed: string
-          duplicateNode: string
-          empty: string
-          entryNode: string
-          exitNode: string
-          header: string
-          instruction: string
-          keepDisabled: string
-          minimumNodes: string
-          minimumNodesHint: string
-          warning: string
+        delete: {
+          message: string
+          title: string
         }
+        description: string
+        editor: {
+          createTitle: string
+          editTitle: string
+          name: string
+          params: string
+          paramsHint: string
+          position: string
+          positionHint: string
+          positions: {
+            after: string
+            first: string
+            last: string
+          }
+          positionTarget: string
+          protocol: string
+          relay: string
+          relayGroups: string
+          relayHint: string
+          relayNodes: string
+          relayPlaceholder: string
+          unavailable: string
+        }
+        empty: string
+        errors: {
+          nameDuplicate: string
+          nameRequired: string
+          paramsInvalid: string
+          positionTargetRequired: string
+          relayRequired: string
+          saveFailed: string
+        }
+        status: {
+          inactive: string
+          inactiveHint: string
+        }
+        title: string
+      }
+      page: {
         empty: {
           actions: {
             openLogs: string
@@ -631,7 +656,6 @@ export interface TranslationResources {
           title: string
         }
         title: {
-          chainMode: string
           default: string
         }
         tooltips: {
